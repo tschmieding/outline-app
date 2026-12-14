@@ -245,7 +245,7 @@ textarea{width:100%;min-height:160px;font:15px/1.4 ui-monospace,Menlo,Consolas,m
     <label class="fld">File name<input id="syPath" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="outline.json"></label>
     <label class="fld">Name of this device<input id="syDev" autocomplete="off" placeholder="iPhone or iPad"></label>
     <label class="fld">Sync key<input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your sync key"></label>
-    <p id="syMsg" role="status"></p>
+    <p id="syMsg" role="status" style="font-weight:600;color:var(--ink)"></p>
     <div class="row2"><button class="btn" id="sySave">Save and sync</button><button class="btn q" id="syOff" hidden>Turn sync off here</button><button class="btn q" data-close>Close</button></div>
   </div>
   <div class="panel" id="menuText" role="dialog" aria-modal="true" aria-labelledby="txH" hidden>
@@ -921,14 +921,15 @@ function openSync(){
 }
 $('#sySave').addEventListener('click',async()=>{
   const owner=$('#syOwner').value.trim(),repo=$('#syRepo').value.trim(),path=$('#syPath').value.trim()||'outline.json',device=$('#syDev').value.trim(),tok=$('#syTok').value.trim();
-  const msg=$('#syMsg');
+  const msg0=$('#syMsg');document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  const msg={set textContent(t){msg0.textContent=t;msg0.scrollIntoView({block:'center',behavior:'smooth'});if(t)toast(t,false)},get textContent(){return msg0.textContent}};
   if(!owner||!repo||!device||!(tok||cfg.token)){msg.textContent='Fill in your GitHub name, the data repository, a name for this device and the sync key.';return}
   const prev={...cfg};cfg={...cfg,owner,repo,path,device,token:tok||cfg.token};
   msg.textContent='Checking the key…';
   try{const r=await gh('');if(!r.ok)throw new Error(r.status===404?'that repository was not found, or the key cannot see it':r.status===401?'the key was refused':'GitHub said '+r.status);
     const j=await r.json();if(!j.private){msg.textContent='That repository is public. Use a private one so your outline stays private.';cfg=prev;return}
     if(j.permissions&&j.permissions.push===false){msg.textContent='The key can read but not save. Give it “Contents: Read and write”.';cfg=prev;return}
-  }catch(e){msg.textContent='That did not work: '+(e.message||'no connection')+'.';cfg=prev;return}
+  }catch(e){msg.textContent='That did not work: '+(e.name==='AbortError'?'GitHub did not answer in time':e.name==='TypeError'?'could not reach GitHub (check the internet connection)':(e.message||'no connection'))+'.';cfg=prev;return}
   if(prev.owner!==owner||prev.repo!==repo||prev.path!==path){baseRec=null;saveBase()}
   saveCfg();msg.textContent='Connected. Syncing now…';syncNow().then(()=>{msg.textContent=syncState==='error'?'Connected, but the first sync failed: '+lastErr:'Connected and synced.'});
 });
