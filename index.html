@@ -402,6 +402,9 @@ addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slic
 /* ---------- edits ---------- */
 const vIndex=id=>rows.findIndex(r=>r.n.id===id);
 function indent(n){const p=par(n),i=p.kids.indexOf(n);if(i<1)return false;const prev=p.kids[i-1];p.kids.splice(i,1);prev.kids.push(n);prev.open=true;return true}
+/* Enter on an empty item: move it out one level but keep it on the same line on screen.
+   Items that were below it in the same group now sit under it, so nothing moves on screen. */
+function outdentHere(n){const p=par(n);if(!p||p.id===zoomId||p===S.root)return false;const g=par(p);if(!g)return false;const i=p.kids.indexOf(n);const after=p.kids.splice(i+1);p.kids.splice(i,1);if(after.length){n.kids.push(...after);n.open=true}g.kids.splice(g.kids.indexOf(p)+1,0,n);return true}
 function outdent(n){const p=par(n);if(!p||p.id===zoomId||p===S.root)return false;const g=par(p);p.kids.splice(p.kids.indexOf(n),1);g.kids.splice(g.kids.indexOf(p)+1,0,n);return true}
 function moveBy(n,dir){const p=par(n),i=p.kids.indexOf(n),j=i+dir;
   if(j>=0&&j<p.kids.length){p.kids.splice(i,1);p.kids.splice(j,0,n);return true}
@@ -490,7 +493,7 @@ list.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&mod){e.preventDefault();doAct('check',id);return}
   if(e.key==='Enter'&&!e.shiftKey){
     e.preventDefault();
-    if(len===0&&!sel_){const p=par(n);if(p&&p!==S.root&&p.id!=='root'&&p.id!==zoomId){structural(id,outdent);return}}
+    if(len===0&&!sel_){const p=par(n);if(p&&p!==S.root&&p.id!=='root'&&p.id!==zoomId){structural(id,outdentHere);return}}
     if(pos===0&&len>0&&!sel_){op(()=>{const p=par(n);p.kids.splice(p.kids.indexOf(n),0,mk(''))});focusRow(id,0);return}
     snap();const box=splitAt(tx);setFromEl(n,tx);
     const x=mk('');setFromEl(x,box);

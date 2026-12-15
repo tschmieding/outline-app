@@ -2,7 +2,7 @@
    It serves the saved copy first, then fetches a fresh copy in the background,
    so updates arrive the next time the app is opened online. Your outline data
    is never cached here; it lives in the app's own storage and in your private repo. */
-const CACHE = 'outline-v3';
+const CACHE = 'outline-v4';
 const SHELL = ['./', './index.html', './merge.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
