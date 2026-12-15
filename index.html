@@ -213,7 +213,7 @@ textarea{width:100%;min-height:160px;font:15px/1.4 ui-monospace,Menlo,Consolas,m
     <button class="mi" id="mLoad">Load a backup file</button>
     <input type="file" id="fileIn" accept=".json,application/json,text/plain" hidden>
     <div class="keys">On a phone: swipe an item left to delete it, and tap Undo to bring it back.</div>
-    <div class="keys">On a computer: <kbd>Enter</kbd> new item, <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> indent and outdent, <kbd>Ctrl+B</kbd> bold, <kbd>Ctrl+Shift+H</kbd> highlight, <kbd>Ctrl+Enter</kbd> finish, <kbd>Alt+Shift+↑↓</kbd> move, <kbd>Ctrl+.</kbd> zoom in, <kbd>Esc</kbd> stop editing. While selecting, <kbd>Shift</kbd>+click picks a range.</div>
+    <div class="keys">On a computer: <kbd>Enter</kbd> new item (on an empty item it moves out a level), <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> indent and outdent, <kbd>Ctrl+B</kbd> bold, <kbd>Ctrl+Shift+H</kbd> highlight, <kbd>Ctrl+Enter</kbd> finish, <kbd>Alt+Shift+↑↓</kbd> move, <kbd>Ctrl+.</kbd> zoom in, <kbd>Esc</kbd> stop editing. While selecting, <kbd>Shift</kbd>+click picks a range.</div>
     <div class="row2"><button class="btn q" data-close>Close</button></div>
   </div>
   <div class="panel" id="menuTpl" role="dialog" aria-modal="true" aria-labelledby="tph" hidden>
@@ -490,6 +490,7 @@ list.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&mod){e.preventDefault();doAct('check',id);return}
   if(e.key==='Enter'&&!e.shiftKey){
     e.preventDefault();
+    if(len===0&&!sel_){const p=par(n);if(p&&p!==S.root&&p.id!=='root'&&p.id!==zoomId){structural(id,outdent);return}}
     if(pos===0&&len>0&&!sel_){op(()=>{const p=par(n);p.kids.splice(p.kids.indexOf(n),0,mk(''))});focusRow(id,0);return}
     snap();const box=splitAt(tx);setFromEl(n,tx);
     const x=mk('');setFromEl(x,box);
